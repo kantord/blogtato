@@ -114,7 +114,6 @@ pub(crate) fn cmd_sync(
                 );
                 false
             }
-            SyncResult::NoGitRepo => false,
             SyncResult::Synced | SyncResult::AlreadyUpToDate => true,
         }
     } else {
@@ -151,7 +150,7 @@ pub(crate) fn cmd_sync(
             SyncResult::AlreadyUpToDate => {
                 eprintln!("Already up to date.");
             }
-            SyncResult::NoRemote | SyncResult::NoGitRepo => {
+            SyncResult::NoRemote => {
                 // Shouldn't happen since we already confirmed remote exists
             }
         }

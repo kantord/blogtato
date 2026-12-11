@@ -34,7 +34,8 @@ pub(crate) fn cmd_clone(store_dir: &Path, url: &str) -> anyhow::Result<()> {
     let expanded = expand_url(url);
 
     if has_existing_store(store_dir) {
-        // Existing store: add remote and sync to merge unrelated histories
+        // Existing store: add remote and sync to merge unrelated histories.
+        // Opening the store makes it a git repo if it is not one yet.
         let mut store = BlogData::open(store_dir)?;
         store.git_passthrough(&[
             "remote".to_string(),
@@ -42,9 +43,6 @@ pub(crate) fn cmd_clone(store_dir: &Path, url: &str) -> anyhow::Result<()> {
             "origin".to_string(),
             expanded.clone(),
         ])?;
-        // Fetch first so sync_remote sees the remote branch and merges
-        // instead of trying a direct push into unrelated history.
-        store.git_passthrough(&["fetch".to_string(), "origin".to_string()])?;
 
         let sp = spinner("Syncing with remote...");
         store.sync_remote(|_| {})?;

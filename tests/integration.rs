@@ -1759,7 +1759,20 @@ fn insert_feed(store_dir: &Path, url: &str) {
     match git_check {
         Ok(output) if output.status.success() => {
             git(store_dir, &["add", "feeds/"]);
-            git(store_dir, &["commit", "-m", &format!("add feed: {url}")]);
+            // Identity given inline: every used store is a git repo, and most
+            // tests never configure a git user for it.
+            git(
+                store_dir,
+                &[
+                    "-c",
+                    "user.name=Test",
+                    "-c",
+                    "user.email=test@test.com",
+                    "commit",
+                    "-m",
+                    &format!("add feed: {url}"),
+                ],
+            );
         }
         _ => {}
     }
@@ -2600,6 +2613,78 @@ fn test_clone_merges_with_existing_store() {
         urls.contains(&"https://example.com/b.xml"),
         "remote feed B should be merged in, got: {urls:?}"
     );
+}
+
+fn feed_urls(store_dir: &Path) -> Vec<String> {
+    let mut urls: Vec<String> = read_table(&store_dir.join("feeds"))
+        .iter()
+        .filter_map(|f| f["url"].as_str().map(str::to_string))
+        .collect();
+    urls.sort();
+    urls
+}
+
+/// An empty bare remote whose default branch is `main`.
+fn bare_remote() -> TempDir {
+    let dir = TempDir::new().unwrap();
+    git(dir.path(), &["init", "--bare", "--initial-branch=main"]);
+    dir
+}
+
+/// A store that has been used but never cloned or `git init`ed: the state a
+/// user is in when they follow the README and run `blog clone` later.
+fn used_store(feed_url: &str) -> TempDir {
+    let dir = TempDir::new().unwrap();
+    insert_feed(dir.path(), feed_url);
+    assert!(!dir.path().join(".git").exists());
+    dir
+}
+
+/// The feeds a second device sees after `blog clone` into an empty store.
+fn feed_urls_on_second_device(origin_dir: &Path) -> Vec<String> {
+    let dir = TempDir::new().unwrap();
+    let target = dir.path().join("store");
+    run_blog(&target, &["clone", &path_to_file_url(origin_dir)]).success();
+    feed_urls(&target)
+}
+
+#[test]
+fn test_clone_pushes_a_used_store_to_an_empty_remote() {
+    let origin_dir = bare_remote();
+    let local_store = used_store("https://example.com/a.xml");
+
+    run_blog(
+        local_store.path(),
+        &["clone", &path_to_file_url(origin_dir.path())],
+    )
+    .success();
+
+    assert_eq!(
+        feed_urls_on_second_device(origin_dir.path()),
+        ["https://example.com/a.xml"]
+    );
+}
+
+#[test]
+fn test_clone_merges_a_used_store_with_remote_feeds() {
+    let origin_dir = bare_remote();
+    let other_device = used_store("https://example.com/b.xml");
+    run_blog(
+        other_device.path(),
+        &["clone", &path_to_file_url(origin_dir.path())],
+    )
+    .success();
+    let local_store = used_store("https://example.com/a.xml");
+
+    run_blog(
+        local_store.path(),
+        &["clone", &path_to_file_url(origin_dir.path())],
+    )
+    .success();
+
+    let both = ["https://example.com/a.xml", "https://example.com/b.xml"];
+    assert_eq!(feed_urls(local_store.path()), both);
+    assert_eq!(feed_urls_on_second_device(origin_dir.path()), both);
 }
 
 // --- Date filtering integration tests ---
