@@ -206,7 +206,7 @@ dependencies = [
 
 [[package]]
 name = "blogtato"
-version = "0.1.27"
+version = "0.1.28"
 dependencies = [
  "anyhow",
  "assert_cmd",
@@ -1550,7 +1550,7 @@ dependencies = [
  "regex",
  "relative-path",
  "rustc_version",
- "syn 3.0.9",
+ "syn 3.0.10",
  "unicode-ident",
 ]
 
