@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.28](https://github.com/kantord/blogtato/compare/v0.1.27...v0.1.28) - 2026-12-20
+
+### Fixed
+
+- *(deps)* update rust crate chumsky to v0.14.2 ([#249](https://github.com/kantord/blogtato/pull/249))
+- *(deps)* update rust crate ureq to v3.6.0 ([#253](https://github.com/kantord/blogtato/pull/253))
+- *(deps)* update rust crate itertools to v0.16.0 ([#255](https://github.com/kantord/blogtato/pull/255))
+- *(deps)* update rust crate ureq to v3.5.0 ([#245](https://github.com/kantord/blogtato/pull/245))
+
+### Other
+
+- *(deps)* lock file maintenance ([#247](https://github.com/kantord/blogtato/pull/247))
+- *(deps)* update rust crate rstest to v0.29.1 ([#243](https://github.com/kantord/blogtato/pull/243))
+- *(deps)* update dtolnay/rust-toolchain digest to e3de266 ([#248](https://github.com/kantord/blogtato/pull/248))
+- *(deps)* update rust crate httpmock to v0.9.0 ([#244](https://github.com/kantord/blogtato/pull/244))
+- *(deps)* lock file maintenance ([#227](https://github.com/kantord/blogtato/pull/227))
+- *(deps)* update github actions ([#242](https://github.com/kantord/blogtato/pull/242))
+
 ## [0.1.27](https://github.com/kantord/blogtato/compare/v0.1.26...v0.1.27) - 2026-09-13
 
 ### Fixed
